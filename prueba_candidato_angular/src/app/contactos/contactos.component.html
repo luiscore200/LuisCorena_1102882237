@@ -1,0 +1,159 @@
+<p-card header="Contactos">
+  <p-toast />
+
+  <p-toolbar styleClass="mb-4 gap-2">
+    <ng-template pTemplate="left">
+      <p-button
+        severity="success"
+        label="Nuevo"
+        icon="pi pi-plus"
+        class="mr-2"
+        (onClick)="openNew()" />
+      <p-button
+        severity="danger"
+        label="Eliminar"
+        icon="pi pi-trash"
+        [badge]="selectedContactos.length.toString()"
+        [disabled]="selectedContactos.length === 0"
+        (onClick)="deleteSelected()" />
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    [value]="contactosService.contactos()"
+    [rows]="10"
+    [paginator]="true"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+    [loading]="contactosService.loading()"
+    [(selection)]="selectedContactos">
+
+    <ng-template pTemplate="caption">
+      <div class="flex align-items-center justify-content-between">
+        <h5 class="m-0">Lista de contactos</h5>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+        <th pSortableColumn="nombre">Nombre <p-sortIcon field="nombre" /></th>
+        <th>Identificación</th>
+        <th>Email</th>
+        <th>Teléfono</th>
+        <th>Entidad</th>
+        <th>Opciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-contacto>
+      <tr>
+        <td><p-tableCheckbox [value]="contacto" /></td>
+        <td>{{ contacto.nombre }}</td>
+        <td>{{ contacto.identificacion }}</td>
+        <td>{{ contacto.email }}</td>
+        <td>{{ contacto.telefono }}</td>
+        <td>{{ contacto.entidad?.nombre }}</td>
+        <td>
+          <p-button
+            icon="pi pi-pencil"
+            class="mr-2"
+            [rounded]="true"
+            [outlined]="true"
+            severity="success"
+            (onClick)="edit(contacto)" />
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            [rounded]="true"
+            [outlined]="true"
+            (onClick)="contactosService.delete(contacto)" />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="summary">
+      <div class="flex align-items-center justify-content-between">
+        Total {{ total() }} contactos.
+      </div>
+    </ng-template>
+  </p-table>
+
+  <!-- MODAL -->
+  <p-dialog
+    [header]="editingId ? 'Editar Contacto' : 'Nuevo Contacto'"
+    [(visible)]="displayModal"
+    [modal]="true"
+    [style]="{width: '500px'}">
+
+    <form [formGroup]="form">
+      <div class="field mb-3">
+        <label>Nombre *</label>
+        <input pInputText formControlName="nombre" class="w-full" />
+        <small class="p-error" *ngIf="form.get('nombre')?.invalid && form.get('nombre')?.touched">
+          El nombre es obligatorio.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label>Identificación *</label>
+        <input pInputText formControlName="identificacion" class="w-full" />
+        <small class="p-error" *ngIf="form.get('identificacion')?.invalid && form.get('identificacion')?.touched">
+          La identificación es obligatoria.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label>Email *</label>
+        <input pInputText formControlName="email" class="w-full" />
+        <small class="p-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          Ingresa un email válido.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label>Teléfono</label>
+        <input pInputText formControlName="telefono" class="w-full" />
+      </div>
+
+      <div class="field mb-3">
+        <label>Dirección</label>
+        <input pInputText formControlName="direccion" class="w-full" />
+      </div>
+
+      <div class="field mb-3">
+        <label>Entidad *</label>
+        <p-dropdown
+          formControlName="entidad_id"
+          [options]="entidadesService.entidades()"
+          optionLabel="nombre"
+          optionValue="id"
+          placeholder="Selecciona una entidad"
+          class="w-full"
+          [style]="{'width':'100%'}" />
+        <small class="p-error" *ngIf="form.get('entidad_id')?.invalid && form.get('entidad_id')?.touched">
+          Debes seleccionar una entidad.
+        </small>
+      </div>
+
+      <div class="field mb-3">
+        <label>Fecha de nacimiento</label>
+        <input pInputText type="date" formControlName="fecha_nacimiento" class="w-full" />
+      </div>
+
+      <div class="field mb-3">
+        <label>Notas</label>
+        <textarea pTextarea formControlName="notas" class="w-full" rows="3"></textarea>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <p-button label="Cancelar" severity="secondary" (onClick)="displayModal = false" />
+      <p-button label="Guardar" (onClick)="save()" />
+    </ng-template>
+  </p-dialog>
+
+</p-card>

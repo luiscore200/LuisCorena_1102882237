@@ -1,0 +1,141 @@
+<p-card header="Entidades">
+
+  <p-toast />
+
+
+  <p-toolbar styleClass="mb-4 gap-2">
+    <ng-template pTemplate="left">
+      <p-button
+        severity="success"
+        label="Nueva"
+        icon="pi pi-plus"
+        class="mr-2"
+        (onClick)="openNew()" />
+      <p-button
+        severity="danger"
+        label="Eliminar"
+        icon="pi pi-trash"
+        [badge]="selectedEntidades.length.toString()"
+        [disabled]="selectedEntidades.length === 0"
+        (onClick)="deleteSelected()" />
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    #dt
+    [value]="entidadesService.entidades()"
+    [rows]="10"
+    [paginator]="true"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [showCurrentPageReport]="true"
+    [loading]="entidadesService.loading()"
+    [(selection)]="selectedEntidades"
+  >
+    <ng-template pTemplate="caption">
+      <div class="flex align-items-center justify-content-between">
+        <h5 class="m-0">Lista de entidades</h5>
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText type="text" placeholder="Search..." />
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+        <th pSortableColumn="nombre" style="min-width:15rem">Nombre <p-sortIcon field="nombre" /></th>
+        <th>Nit</th>
+        <th pSortableColumn="telefono">Teléfono <p-sortIcon field="telefono" /></th>
+        <th pSortableColumn="direccion" style="min-width:10rem">Dirección <p-sortIcon field="direccion" /></th>
+        <th>Opciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-entidad>
+      <tr>
+        <td><p-tableCheckbox [value]="entidad" /></td>
+        <td>{{ entidad.nombre }}</td>
+        <td>{{ entidad.nit }}</td>
+        <td>{{ entidad.telefono }}</td>
+        <td>{{ entidad.direccion }}</td>
+        <td>
+          <p-button
+            icon="pi pi-pencil"
+            class="mr-2"
+            [rounded]="true"
+            [outlined]="true"
+            severity="success"
+            (onClick)="edit(entidad)" />
+          <p-button
+            icon="pi pi-trash"
+            class="mr-2"
+            severity="danger"
+            [rounded]="true"
+            [outlined]="true"
+            (onClick)="entidadesService.delete(entidad)" />
+          <p-button
+            icon="pi pi-users"
+            severity="info"
+            [rounded]="true"
+            [outlined]="true" />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="summary">
+      <div class="flex align-items-center justify-content-between">
+        Total {{ total() }} entidades.
+      </div>
+    </ng-template>
+  </p-table>
+
+  <!-- MODAL -->
+  <p-dialog
+    [header]="editingId ? 'Editar Entidad' : 'Nueva Entidad'"
+    [(visible)]="displayModal"
+    [modal]="true"
+    [style]="{width: '450px'}">
+
+    <form [formGroup]="form">
+      <div class="field mb-3">
+        <label>Nombre *</label>
+        <input pInputText formControlName="nombre" class="w-full" />
+        <small class="p-error" *ngIf="form.get('nombre')?.invalid && form.get('nombre')?.touched">
+          El nombre es obligatorio.
+        </small>
+      </div>
+      <div class="field mb-3">
+        <label>NIT *</label>
+        <input pInputText formControlName="nit" class="w-full" />
+        <small class="p-error" *ngIf="form.get('nit')?.invalid && form.get('nit')?.touched">
+          El NIT es obligatorio.
+        </small>
+      </div>
+      <div class="field mb-3">
+        <label>Dirección</label>
+        <input pInputText formControlName="direccion" class="w-full" />
+      </div>
+      <div class="field mb-3">
+        <label>Teléfono</label>
+        <input pInputText formControlName="telefono" class="w-full" />
+      </div>
+      <div class="field mb-3">
+        <label>Email</label>
+        <input pInputText formControlName="email" class="w-full" />
+        <small class="p-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          Email inválido.
+        </small>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <p-button label="Cancelar" severity="secondary" (onClick)="displayModal = false" />
+      <p-button label="Guardar" (onClick)="save()" />
+    </ng-template>
+  </p-dialog>
+
+</p-card>
